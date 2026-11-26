@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block c %}<h1>Haftalık Özet</h1><div class="card" style="white-space:pre-wrap">{{text}}</div>
+<form method="post" action="/summary/notify"><input type="hidden" name="csrf" value="{{csrf}}"><button>Bu özeti bildirim olarak gönder</button></form>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block c %}<h1>Haftalık Programım</h1>
+<div class="card"><form method="post" action="/plan/new" style="display:inline"><input type="hidden" name="csrf" value="{{csrf}}"><button>{{ 'Programı yeniden oluştur' if p else 'Haftalık programı oluştur' }}</button></form>
+{% if p and is_latest %}<form method="post" action="/plan/redistribute" style="display:inline"><input type="hidden" name="csrf" value="{{csrf}}"><button>Yapılmayanları dağıt</button></form>{% endif %}
+{% if p %}<a class="btn" href="/plan/print?id={{p.id}}" target="_blank">Yazdır / PDF</a>{% endif %}{% if plans|length>1 %} · Geçmiş: {% for x in plans %}<a href="/plan?id={{x.id}}">{{x.week_start}}</a> {% endfor %}{% endif %}</div>
+{% if p %}<div class="card"><b>Hafta: {{p.week_start}}</b> – {{st.done}}/{{st.total}} görev (%{{st.pct}})<div class="bar"><i style="width:{{st.pct}}%"></i></div>
+{% for n in notes %}<p class="tip">{{n}}</p>{% endfor %}</div>
+<div class="grid">{% for d in range(7) %}<div class="card"><h3>{{DAYS[d]}}{{' (bugün)' if is_latest and d==today}}</h3>
+{% for t in days[d] %}<div class="task"><b>{{t.subject}} – {{t.topic}}</b>{% if t.count %}: {{t.count}} soru{% endif %}<small>{{t.kind}} · {{t.note}}</small>
+<form method="post" action="/task/{{t.id}}"><input type="hidden" name="csrf" value="{{csrf}}"><select name="status">{% for s in STATUSES %}<option {{'selected' if s==t.status}}>{{s}}</option>{% endfor %}</select>
+{% if t.count %}<input type="number" name="count" value="{{t.count}}" min="0">{% endif %}<button>Kaydet</button>{% if is_latest %}</form><form method="post" action="/task/{{t.id}}/delete"><input type="hidden" name="csrf" value="{{csrf}}"><button class="danger">Sil</button>{% endif %}</form></div>{% else %}<small>Görev yok.</small>{% endfor %}
+{% if is_latest %}<details><summary class="mut">Görev ekle</summary><form method="post" action="/task/add" style="display:block"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="plan_id" value="{{p.id}}"><input type="hidden" name="day" value="{{d}}"><select name="subject">{% for x in SUBJECTS %}<option>{{x}}</option>{% endfor %}</select><input name="topic" placeholder="Konu"><input type="number" name="count" min="0" placeholder="Soru sayısı"><button class="ghost">Ekle</button></form></details>{% endif %}</div>{% endfor %}</div>
+{% else %}<div class="card">Henüz program yok. Deneme sonucu ekledikten sonra "Haftalık programı oluştur"a bas.</div>{% endif %}{% endblock %}

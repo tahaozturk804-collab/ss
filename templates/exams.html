@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block c %}<h1>Deneme Sonuçlarım</h1>
+{% if me.role=='student' %}<form method="post" action="/exams/upload" enctype="multipart/form-data" class="card"><input type="hidden" name="csrf" value="{{csrf}}"><h2>Fotoğraf veya PDF ile ekle</h2>
+<p class="mut">Sonuç belgesinin fotoğrafını ya da PDF'ini yükle; okunan bilgileri kaydetmeden önce sen kontrol edip düzeltirsin. Belge, okunmak için harici bir yapay zekâ servisine gönderilir ve burada saklanmaz; ad/okul gibi kişisel kısımları kırpman önerilir.</p>
+{% if not ocr_ok %}<p class="tip">Geliştirme modu: belge okuma servisi ayarlanmamış. Manuel giriş her zaman kullanılabilir.</p>{% endif %}
+<input type="file" name="file" accept="image/*,application/pdf" required> <button>Oku</button></form>
+<form method="post" action="/exams/save" class="card"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="eid" value="{{ed.id if ed and ed.id else ''}}"><h2>{{ 'Denemeyi düzenle' if ed and ed.id else ('Okunan sonuçları kontrol et' if ed and ed.ocr else 'Yeni deneme ekle (manuel)') }}</h2>
+<div class="row"><label>Deneme adı<input name="name" value="{{ed.name if ed else ''}}" required></label><label>Tarih<input type="date" name="date" value="{{ed.date if ed and ed.date else today}}" required></label></div>
+<p>Net otomatik hesaplanır (doğru − yanlış/3). Konularda yalnızca yanlış sayısını yaz; boş bırakırsan 0 sayılır.</p>
+{% for sub, topics in C.items() %}{% set si = loop.index0 %}<details {{"open" if ed}}><summary><b>{{sub}}</b> ({{Q[sub]}} soru)</summary>
+<div class="row"><label>Doğru<input type="number" min="0" name="d_{{si}}" value="{{ ed.subjects[sub][0] if ed else '' }}"></label><label>Yanlış<input type="number" min="0" name="y_{{si}}" value="{{ ed.subjects[sub][1] if ed else '' }}"></label><label>Boş<input type="number" min="0" name="b_{{si}}" value="{{ ed.subjects[sub][2] if ed else '' }}"></label></div>
+<div class="topics">{% for t in topics %}<label>{{t}} (yanlış)<input type="number" min="0" name="t_{{si}}_{{loop.index0}}" value="{{ ed.topics.get((sub,t),'') if ed else '' }}"></label>{% endfor %}</div></details>{% endfor %}
+<p><button>Denemeyi kaydet</button> {% if ed %}<a class="btn ghost" href="/exams">Vazgeç</a>{% endif %}</p></form>{% endif %}
+{% for e in exams %}<div class="card"><h3>{{e.name}} <span class="mut">{{e.date}}</span> · toplam net: {{e.total}}</h3>{% if me.role=='student' %}<p><a class="btn ghost" href="/exams?edit={{e.id}}">Düzenle</a> <form method="post" action="/exams/{{e.id}}/delete" style="display:inline" onsubmit="return confirm('Bu deneme silinsin mi?')"><input type="hidden" name="csrf" value="{{csrf}}"><button class="danger">Sil</button></form></p>{% endif %}<table><tr><th>Ders</th><th>D</th><th>Y</th><th>B</th><th>Net</th></tr>
+{% for s,v in e.subjects.items() %}<tr><td>{{s}}</td><td>{{v[0]}}</td><td>{{v[1]}}</td><td>{{v[2]}}</td><td>{{net(v[0],v[1])}}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="card">Henüz deneme eklenmemiş.</div>{% endfor %}{% endblock %}

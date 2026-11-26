@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block c %}
+<div class="card">
+  <h1>Profil ve Kazanılan Rozetler 🏆</h1>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0">
+    {% for title, desc in badges %}
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:10px 14px;border-radius:12px;font-weight:600">
+        {{ title }}<br><small class="mut">{{ desc }}</small>
+      </div>
+    {% else %}
+      <p class="mut">Henüz rozet kazanılmadı. Görevleri tamamlayıp deneme ekledikçe rozetler açılacak!</p>
+    {% endfor %}
+  </div>
+
+  <!-- Özellik 5: Hedef Lise Puan Simülatörü -->
+  <div class="tip" style="margin:20px 0">
+    <h3>🎯 LGS Hedef Simülatörü</h3>
+    <p>Hedeflenen LGS Puanı: <b>{{ s.goal if s.goal else 'Belirtilmemiş' }}</b></p>
+    <p class="mut">Fen Lisesi ortalama hedefleri: Türkçe 17+, Matematik 14+, Fen 17+, İnkılap 9+, Din 9+, İngilizce 9+ (Toplam ~75 net).</p>
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <div class="row">
+      <label>Adınız<input name="name" value="{{s.name}}" required></label>
+      <label>LGS Hedefim<input name="goal" value="{{s.goal}}" placeholder="Örn. Fen Lisesi / 450 Puan"></label>
+    </div>
+    <button style="margin-top:10px">Güncelle</button>
+  </form>
+</div>
+{% endblock %}

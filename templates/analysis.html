@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block c %}<h1>Analizlerim</h1>
+{% if not a.n %}<div class="card">Analiz için önce deneme sonucu ekle.</div>{% else %}
+<div class="card">{{a.n}} denemeye göre hesaplandı. Yeni denemeler daha çok ağırlık taşır. Tek denemeye dayanan kararlar "az veri" olarak işaretlenir.</div>
+<div class="grid">{% for sub, ts in a.by.items() %}<div class="card"><h3>{{sub}}</h3>{% for t in ts %}<div style="margin:6px 0">{{t.topic}} <span class="tag {{t.label}}">{{t.label}}{{' (az veri)' if t.low}}</span><br><small>Son denemede {{t.last}} yanlış · zayıflık puanı {{t.score}}{{' · tekrar eden yanlış' if t.hist|select('gt',0)|list|length>1}}</small></div>{% endfor %}</div>{% endfor %}</div>{% endif %}{% endblock %}

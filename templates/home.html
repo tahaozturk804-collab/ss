@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% block c %}
+<h1>Merhaba {{s.name}} 👋</h1>
+
+<!-- Özellik 3: Veli / WhatsApp Hızlı Rapor Paylaşımı -->
+<div class="card" style="background:#eff6ff;border-color:#bfdbfe">
+  <h3>📢 Veliye / WhatsApp'a Hızlı Rapor Gönder</h3>
+  <p class="mut">Bugünkü çalışma durumunu ve son netini tek tıkla veline WhatsApp üzerinden ilet.</p>
+  <a class="btn" style="background:#25d366" target="_blank" href="https://api.whatsapp.com/send?text=Merhaba%20velim,%20ROTA%20LGS%20asistanı%20raporum:%20Son%20netim%20{{ last.total if last else 'Henüz yok' }},%20bugünkü%20görevlerimi%20takip%20ediyorum!">WhatsApp ile Gönder 📱</a>
+</div>
+
+<!-- Özellik 6: Günlük Ruh Hali ve Odak Anketi -->
+<div class="card">
+  <h3>🧠 Bugün Kendini Nasıl Hissediyorsun?</h3>
+  {% if today_mood %}
+    <p class="mut">Bugünkü durumun kaydedildi: Enerji: <b>{{today_mood.energy}}/5</b>, Odak: <b>{{today_mood.focus}}/5</b> 🚀</p>
+  {% else %}
+    <form method="post" action="/mood" style="display:flex;gap:15px;align-items:center;flex-wrap:wrap">
+      <input type="hidden" name="csrf" value="{{csrf}}">
+      <label>Enerjin (1-5): <input type="number" name="energy" min="1" max="5" value="4" style="width:70px"></label>
+      <label>Odaklanman (1-5): <input type="number" name="focus" min="1" max="5" value="4" style="width:70px"></label>
+      <button class="ghost">Kaydet</button>
+    </form>
+  {% endif %}
+</div>
+
+<!-- Özellik 2: Pomodoro Odak Modu Sayaç Widget -->
+<div class="card">
+  <h3>⏱️ Pomodoro Odak Sayaç (25 Dakika Çalışma)</h3>
+  <div style="font-size:2.5rem;font-weight:800;color:var(--accent);margin:10px 0" id="timer-display">25:00</div>
+  <p class="mut">Bugüne kadar toplam odak süren: <b>{{ today_pomodoro }} dakika</b></p>
+  <button onclick="startPomodoro()" class="btn">Başlat</button>
+  <button onclick="resetPomodoro()" class="btn ghost">Sıfırla</button>
+</div>
+
+<script>
+let timerInterval;
+let timeLeft = 25 * 60;
+function startPomodoro() {
+  if(timerInterval) return;
+  timerInterval = setInterval(() => {
+    if(timeLeft > 0) {
+      timeLeft--;
+      let m = Math.floor(timeLeft / 60);
+      let s = timeLeft % 60;
+      document.getElementById('timer-display').innerText = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    } else {
+      clearInterval(timerInterval);
+      alert('Tebrikler! 25 dakikalık odak seansını tamamladın 🎉');
+      fetch('/pomodoro/save', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'csrf={{csrf}}&minutes=25'}).then(()=>location.reload());
+    }
+  }, 1000);
+}
+function resetPomodoro() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timeLeft = 25 * 60;
+  document.getElementById('timer-display').innerText = "25:00";
+}
+</script>
+
+<div class="grid" style="margin-bottom:18px">
+<div class="card"><h3>Son deneme</h3>{% if last %}<div class="stat">{{last.total}} net</div><div class="mut">{{last.name}} · {{last.date}}</div>{% else %}<p class="mut">Deneme yok.</p>{% endif %}</div>
+<div class="card"><h3>Çalışma serisi</h3><div class="stat">{{streak[0]}} gün</div><div class="mut">En iyi: {{streak[1]}} gün</div></div>
+</div>
+
+<div class="card"><h3>Bugünün Görevleri</h3>
+{% for t in today_tasks %}
+<div class="task {{'done' if t.status=='Tamamlandı'}}">
+  <b>{{t.subject}} – {{t.topic}}</b> <small>{{t.note}}</small>
+  {% if t.status!='Tamamlandı' %}
+  <form method="post" action="/task/{{t.id}}"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="status" value="Tamamlandı"><button class="ghost">Tamamlandı</button></form>
+  {% endif %}
+</div>
+{% else %}
+<p class="mut">Bugün görev yok.</p>
+{% endfor %}
+</div>
+{% endblock %}

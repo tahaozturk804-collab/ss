@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block c %}
+<h1>Yanlış Defterim ve Akıllı Tekrar 🧠</h1>
+
+{% if me.role=='student' %}
+<form method="post" action="/mistakes/add" enctype="multipart/form-data" class="card">
+  <input type="hidden" name="csrf" value="{{csrf}}">
+  <h2>Yeni Yanlış Soru Ekle</h2>
+  <div class="row">
+    <label>Ders<select name="subject">{% for x in C %}<option>{{x}}</option>{% endfor %}</select></label>
+    <label>Konu<input name="topic" required></label>
+  </div>
+  <label>Soru Fotoğrafı<input type="file" name="img" accept="image/*"></label>
+  <label>🎤 Sesli Not (Neden yanlış yaptım?)<input type="file" name="audio" accept="audio/*"></label>
+  <label>Not / Açıklama<input name="note" placeholder="Örn. İşlem hatası yaptım"></label>
+  <button style="margin-top:10px">Deftere Ekle</button>
+</form>
+{% endif %}
+
+<div class="grid">
+{% for m in rows %}
+<div class="card {{'done' if m.status=='Çözüldü'}}">
+  <h3>{{m.topic}} <span class="tag">{{m.status}}</span></h3>
+  <div class="mut">{{m.subject}} · Eklenme: {{m.created}}</div>
+  {% if m.note %}<p>{{m.note}}</p>{% endif %}
+  {% if m.img %}<img src="/mistakes/media/{{m.img}}" style="max-width:100%;border-radius:8px;margin-top:8px">{% endif %}
+  {% if m.audio %}<audio controls style="width:100%;margin-top:8px"><source src="/mistakes/media/{{m.audio}}"></audio>{% endif %}
+  <p class="mut" style="margin-top:6px">Önerilen Tekrar Tarihi: <b>{{m.next_review}}</b></p>
+  {% if me.role=='student' %}
+  <form method="post" action="/mistakes/{{m.id}}/toggle" style="display:inline"><input type="hidden" name="csrf" value="{{csrf}}"><button class="ghost">{{'Tekrar Aç' if m.status=='Çözüldü' else 'Çözüldü İşaretle'}}</button></form>
+  <form method="post" action="/mistakes/{{m.id}}/delete" style="display:inline" onsubmit="return confirm('Silinsin mi?')"><input type="hidden" name="csrf" value="{{csrf}}"><button class="danger">Sil</button></form>
+  {% endif %}
+</div>
+{% else %}
+<div class="card">Yanlış defteriniz boş.</div>
+{% endfor %}
+</div>
+{% endblock %}
